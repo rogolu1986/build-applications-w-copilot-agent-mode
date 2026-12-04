@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props = {
   title: string;
   description: string;
-  endpoint: string;
+  loadData: () => Promise<unknown>;
   dataKey: string;
   emptyMessage: string;
   renderItem: (item: Record<string, unknown>) => ReactNode;
@@ -14,7 +13,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function CapabilityCard({ title, description, endpoint, dataKey, emptyMessage, renderItem }: Props) {
+export function CapabilityCard({ title, description, loadData, dataKey, emptyMessage, renderItem }: Props) {
   const [items, setItems] = useState<Record<string, unknown>[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +22,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     setItems(null);
     setError(null);
 
-    getJson<unknown>(endpoint)
+    loadData()
       .then((payload) => {
         if (!isRecord(payload) || !Array.isArray(payload[dataKey]) || !payload[dataKey].every(isRecord)) {
           throw new Error('The server returned an invalid response');
@@ -37,7 +36,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     return () => {
       active = false;
     };
-  }, [dataKey, endpoint]);
+  }, [dataKey, loadData]);
 
   return (
     <section className="card h-100">
